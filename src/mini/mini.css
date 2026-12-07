@@ -2,14 +2,16 @@
 [hidden] { display: none !important; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff;
   font-family: -apple-system, "SF Pro Text", Inter, Cantarell, system-ui, sans-serif; user-select: none; }
-body { -webkit-app-region: drag; border-radius: 10px; }
+/* Only the top band moves the window: on Linux a drag region swallows hover and clicks. */
+#drag { position: absolute; top: 0; left: 0; right: 0; height: 38%; -webkit-app-region: drag; z-index: 1; }
 #art { position: absolute; inset: 0; background: #2a2a2e center / cover no-repeat; transition: background-image .3s; }
 #art.placeholder { background-image: linear-gradient(135deg, #fb5c74, #fa233b); }
-#overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
+#overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
   padding: 10px 14px 12px; opacity: 0; transition: opacity .2s;
   background: linear-gradient(to bottom, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.25) 50%, rgba(0,0,0,.8) 100%); }
-body:hover #overlay, body.paused #overlay { opacity: 1; }
-.top { display: flex; justify-content: space-between; }
+body.active #overlay, body.paused #overlay { opacity: 1; }
+#overlay button, #bar { pointer-events: auto; }
+.top { display: flex; justify-content: space-between; position: relative; z-index: 3; }
 button { -webkit-app-region: no-drag; background: none; border: 0; color: #fff; cursor: default; padding: 4px;
   display: grid; place-items: center; border-radius: 50%; opacity: .92; }
 button:hover { opacity: 1; background: rgba(255,255,255,.12); }

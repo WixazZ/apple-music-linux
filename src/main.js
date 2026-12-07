@@ -1,7 +1,7 @@
 'use strict';
 const {
   app, BrowserWindow, components, ipcMain, Menu, Tray, nativeImage,
-  shell, Notification, nativeTheme, dialog, net,
+  shell, Notification, nativeTheme, dialog, net, session,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -14,8 +14,11 @@ const SELFTEST = process.env.AML_SELFTEST === '1';
 const startMini = process.argv.includes('--mini');
 
 // Apple Music UI language follows the system locale (fr_FR.UTF-8 → fr-FR).
+// Build an Accept-Language list shaped like a real browser's: "fr-FR,fr,en-US,en".
 const sysLang = (process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || '').split('.')[0].replace('_', '-');
-if (/^[a-z]{2}(-[A-Z]{2})?$/.test(sysLang)) app.commandLine.appendSwitch('lang', sysLang);
+const ACCEPT_LANGUAGES = [...new Set(
+  (/^[a-z]{2}(-[A-Z]{2})?$/.test(sysLang) ? [sysLang, sysLang.split('-')[0]] : []).concat(['en-US', 'en']),
+)].join(',');
 
 // The self-test runs in a throwaway profile so it never touches (or collides with) the real session.
 app.setPath('userData', SELFTEST
@@ -58,10 +61,16 @@ function createMainWindow() {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1f1f1f' : '#ffffff',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true,
+      // Run the preload in iframes too: Apple's sign-in form is an idmsa.apple.com iframe.
+      nodeIntegrationInSubFrames: true,
+      additionalArguments: ['--aml-langs=' + ACCEPT_LANGUAGES],
+    },
   });
   if (config.maximized) win.maximize();
-  win.once('ready-to-show', () => { if (!startMini) win.show(); });
+  win.once('ready-to-show', () => { if (!startMini && !SELFTEST) win.show(); });
+  if (SELFTEST) win.webContents.setAudioMuted(true);
 
   const css = fs.readFileSync(path.join(__dirname, 'theme.css'), 'utf8');
   const inject = fs.readFileSync(path.join(__dirname, 'inject.js'), 'utf8');
@@ -70,13 +79,6 @@ function createMainWindow() {
     win.webContents.executeJavaScript(inject).catch(() => {});
   });
 
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isAllowed(url)) {
-      return { action: 'allow', overrideBrowserWindowOptions: { width: 520, height: 720, autoHideMenuBar: true, parent: win, icon: ICON } };
-    }
-    if (/^https?:/.test(url)) shell.openExternal(url);
-    return { action: 'deny' };
-  });
   win.webContents.on('will-navigate', (e, url) => {
     if (!isAllowed(url)) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); }
   });
@@ -98,6 +100,31 @@ function createMainWindow() {
   const override = process.env.AML_START_URL;
   win.loadURL(override && isAllowed(override) ? override : isAllowed(config.lastUrl) ? config.lastUrl : START_URL);
 }
+
+// There must only ever be one player. Applied to every webContents, popups included:
+// - music.apple.com links open in the main window instead of spawning a second player;
+// - other Apple pages (Apple ID sign-in, account) open in a small popup;
+// - everything else opens in the default browser.
+function windowOpenPolicy({ url }) {
+  let host = '';
+  try { host = new URL(url).hostname; } catch {}
+  if (host === 'music.apple.com') {
+    if (win && !win.isDestroyed()) { win.loadURL(url); showMain(); }
+    return { action: 'deny' };
+  }
+  if (isAllowed(url)) {
+    return {
+      action: 'allow',
+      overrideBrowserWindowOptions: {
+        width: 520, height: 720, autoHideMenuBar: true, parent: win || undefined, icon: ICON,
+        webPreferences: { contextIsolation: true, sandbox: true },
+      },
+    };
+  }
+  if (/^https?:/.test(url)) shell.openExternal(url);
+  return { action: 'deny' };
+}
+app.on('web-contents-created', (_e, wc) => wc.setWindowOpenHandler(windowOpenPolicy));
 
 function showMain() {
   if (mini && !mini.isDestroyed()) mini.hide();
@@ -123,8 +150,8 @@ function toggleMini() {
     const rememberMini = () => { if (!mini.isDestroyed()) config.miniBounds = mini.getBounds(); };
     mini.on('resize', rememberMini); mini.on('move', rememberMini);
     mini.on('close', (e) => { if (!quitting) { e.preventDefault(); showMain(); } });
-    mini.once('ready-to-show', () => mini.show());
-  } else {
+    mini.once('ready-to-show', () => { if (!SELFTEST) mini.show(); });
+  } else if (!SELFTEST) {
     mini.show();
   }
   if (win) win.hide();
@@ -145,7 +172,9 @@ ipcMain.on('aml:state', (_e, s) => {
     updateTrayMenuThrottled();
   }
 });
+let lastMiniCmd = null;
 ipcMain.on('aml:cmd', (_e, name, arg) => {
+  lastMiniCmd = name;
   if (name === 'expand') return showMain();
   if (name === 'closeMini') return mini && mini.hide();
   cmd(name, arg);
@@ -269,6 +298,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     nativeTheme.themeSource = 'system';
+    session.defaultSession.setUserAgent(app.userAgentFallback, ACCEPT_LANGUAGES);
     if (components && components.whenReady) {
       try { await components.whenReady(); } catch (e) { console.error('Widevine unavailable:', e); }
       console.log('[aml] components:', JSON.stringify(components.status()));
@@ -289,14 +319,25 @@ async function runSelfTest() {
     await new Promise((r) => setTimeout(r, 8000));
     const eme = await win.webContents.executeJavaScript(
       "navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],audioCapabilities:[{contentType:'audio/mp4;codecs=\"mp4a.40.2\"'}]}]).then(()=>'ok',e=>'KO: '+e.message)");
-    const info = await win.webContents.executeJavaScript("({ua:navigator.userAgent, title:document.title, musickit: !!(window.MusicKit&&MusicKit.getInstance&&MusicKit.getInstance()), injected: !!window.__aml})");
+    const info = await win.webContents.executeJavaScript("({ua:navigator.userAgent, langs:navigator.languages, chrome:Object.keys(window.chrome||{}), title:document.title, musickit: !!(window.MusicKit&&MusicKit.getInstance&&MusicKit.getInstance()), injected: !!window.__aml})");
     console.log('[selftest] widevine=' + eme + ' ' + JSON.stringify(info));
     const img = await win.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true });
     fs.writeFileSync(path.join(out, 'selftest-main.png'), img.toPNG());
     toggleMini();
     await new Promise((r) => setTimeout(r, 1500));
-    fs.writeFileSync(path.join(out, 'selftest-mini.png'), (await mini.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
+    // Simulate the pointer: hover the player, then click the "next" button.
+    const wc = mini.webContents;
+    const rect = JSON.parse(await wc.executeJavaScript("JSON.stringify(document.getElementById('next').getBoundingClientRect())"));
+    const x = Math.round(rect.x + rect.width / 2), y = Math.round(rect.y + rect.height / 2);
+    wc.sendInputEvent({ type: 'mouseMove', x, y });
+    await new Promise((r) => setTimeout(r, 400));
+    const shown = await wc.executeJavaScript("getComputedStyle(document.getElementById('overlay')).opacity");
+    fs.writeFileSync(path.join(out, 'selftest-mini.png'), (await wc.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
+    wc.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
+    wc.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
+    await new Promise((r) => setTimeout(r, 400));
+    console.log('[selftest] mini overlay opacity=' + shown + ' click on next -> ' + lastMiniCmd);
     console.log('[selftest] screenshots written to ' + out);
-    quitting = true; app.quit();
+    app.exit(0);
   });
 }

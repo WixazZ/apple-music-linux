@@ -10,8 +10,9 @@ window.aml.onState((s) => {
   const art = $('art');
   if (st.artwork) { const u = 'url("' + st.artwork + '")'; if (art.style.backgroundImage !== u) art.style.backgroundImage = u; art.classList.remove('placeholder'); }
   else { art.style.backgroundImage = ''; art.classList.add('placeholder'); }
-  $('i-play').hidden = !!st.playing;
-  $('i-pause').hidden = !st.playing;
+  // SVG elements have no .hidden property: toggle the attribute itself.
+  $('i-play').toggleAttribute('hidden', !!st.playing);
+  $('i-pause').toggleAttribute('hidden', !st.playing);
   document.body.classList.toggle('paused', !st.playing);
   $('shuffle').classList.toggle('on', !!st.shuffle);
   $('repeat').classList.toggle('on', !!st.repeat);
@@ -41,3 +42,15 @@ document.addEventListener('keydown', (e) => {
   else if (e.ctrlKey && e.key === 'ArrowDown') window.aml.cmd('volume', -0.1);
   else if (e.key === 'Escape' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm')) window.aml.cmd('expand');
 });
+
+// Show the controls while the pointer moves over the player, hide them a few seconds after it stops.
+let idle = null;
+const wake = () => {
+  document.body.classList.add('active');
+  clearTimeout(idle);
+  idle = setTimeout(() => document.body.classList.remove('active'), 3000);
+};
+document.addEventListener('mousemove', wake);
+document.addEventListener('mousedown', wake);
+document.addEventListener('mouseleave', () => { clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('active'), 800); });
+window.addEventListener('focus', wake);

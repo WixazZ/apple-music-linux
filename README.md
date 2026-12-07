@@ -105,7 +105,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> to swap the main window 
 always-on-top player, just like on the Mac.
 
 - Album artwork fills the window. Hover to show the title, controls and progress bar.
-- Click the progress bar to seek. Drag anywhere else to move the window, and resize it from the edges.
+- Click the progress bar to seek. Drag the top of the window to move it, and resize it from the edges.
 - <kbd>Esc</kbd> or ⤢ goes back to the full window; ✕ closes it.
 - Its size and position are remembered.
 
@@ -148,7 +148,8 @@ or bind those commands to custom keyboard shortcuts in your desktop settings.
   and exposes commands (play, next, seek, volume, shuffle, repeat, navigation) to the main process.
 - **Interface**: the main window is Apple's own web player. Everything around it (menus, shortcuts, MiniPlayer,
   tray, notifications, launcher actions) is native to this app.
-- **Navigation**: links outside Apple's domains open in your default browser, and Apple ID sign-in popups stay in the app.
+- **One player only**: a second launch reuses the running instance, music.apple.com links always open in the main window,
+  Apple ID sign-in popups stay in the app, and links outside Apple's domains open in your default browser.
 
 ### Project structure
 

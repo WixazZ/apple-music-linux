@@ -1,0 +1,16 @@
+{
+  "uuid": "apple-music-linux@wixazz.github.io",
+  "name": "Apple Music Controls",
+  "description": "Previous, play/pause and next buttons for Apple Music for Linux, right in the top bar. Click the track title to open the app.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "url": "https://github.com/WixazZ/apple-music-linux",
+  "version-name": "1.0"
+}

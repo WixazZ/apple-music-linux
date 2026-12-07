@@ -22,3 +22,8 @@ mkdir -p "$APPS"
 sed -e "s#@ELECTRON@#$ELECTRON#g" -e "s#@DIR@#$DIR#g" apple-music-linux.desktop.in > "$APPS/apple-music-linux.desktop"
 update-desktop-database "$APPS" 2>/dev/null || true
 echo "✔ Installed. Look for \"Apple Music\" in your app launcher."
+
+# GNOME (any distribution): previous / play-pause / next buttons in the top bar.
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && command -v gnome-shell >/dev/null && [[ "${1:-}" != "--no-gnome-extension" ]]; then
+  ./gnome-extension/install.sh
+fi

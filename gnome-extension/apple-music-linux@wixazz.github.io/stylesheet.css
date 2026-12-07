@@ -1,0 +1,8 @@
+.aml-controls { -natural-hpadding: 4px; -minimum-hpadding: 2px; }
+.aml-box { spacing: 0; }
+.aml-info { padding: 0 8px 0 4px; border-radius: 999px; }
+.aml-art { margin-right: 6px; border-radius: 3px; }
+.aml-label { max-width: 220px; }
+.aml-btn { padding: 0 5px; border-radius: 999px; }
+.aml-btn:hover, .aml-info:hover { background-color: rgba(255, 255, 255, 0.14); }
+.aml-btn:active { background-color: rgba(255, 255, 255, 0.22); }

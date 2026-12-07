@@ -79,6 +79,43 @@
   };
   window.__aml = { cmd: (n, a) => { try { cmds[n] && cmds[n](a); } catch (e) { console.warn('[aml]', n, e); } } };
 
+  // MiniPlayer buttons: top-right of the full-screen player (mirroring its close button)
+  // and in the player bar, next to "Up Next". Re-added whenever the web player re-renders.
+  const MINI_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
+    + '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+    + '<rect x="11.5" y="11" width="7.5" height="6" rx="1.2" fill="currentColor"/></svg>';
+  const makeMiniButton = (variant) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'aml-mini-btn aml-mini-btn--' + variant;
+    b.title = 'MiniPlayer (Ctrl+Shift+M)';
+    b.setAttribute('aria-label', 'MiniPlayer');
+    b.innerHTML = MINI_ICON;
+    b.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      window.postMessage({ __aml: 'cmd', payload: { name: 'mini' } }, '*');
+    });
+    return b;
+  };
+  const addMiniButtons = () => {
+    const modal = document.querySelector('[data-testid="lyrics-fullscreen-modal"]');
+    if (modal && !modal.querySelector('.aml-mini-btn')) modal.appendChild(makeMiniButton('fullscreen'));
+    const upNext = document.querySelector('[data-testid="up-next-button"]');
+    if (upNext && upNext.parentElement && !upNext.parentElement.querySelector('.aml-mini-btn')) {
+      const b = makeMiniButton('bar');
+      b.style.color = getComputedStyle(upNext).color;
+      upNext.parentElement.insertBefore(b, upNext);
+    }
+  };
+  let scheduled = false;
+  new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    // setTimeout rather than requestAnimationFrame: rAF never fires while the window is hidden.
+    setTimeout(() => { scheduled = false; addMiniButtons(); }, 50);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  addMiniButtons();
+
   // Space = play/pause everywhere, except while typing.
   document.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;

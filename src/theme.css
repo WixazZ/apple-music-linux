@@ -12,3 +12,17 @@ html, body { -webkit-font-smoothing: antialiased; }
 *:hover::-webkit-scrollbar-thumb { background-color: rgba(128, 128, 128, 0.45); }
 ::-webkit-scrollbar-thumb:hover { background-color: rgba(128, 128, 128, 0.7); }
 ::-webkit-scrollbar-corner { background: transparent; }
+
+/* MiniPlayer buttons added by inject.js */
+.aml-mini-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; padding: 0; cursor: default; opacity: .75;
+  transition: opacity .15s, transform .1s;
+}
+.aml-mini-btn:hover { opacity: 1; }
+.aml-mini-btn:active { transform: scale(.92); }
+.aml-mini-btn--bar { width: 24px; height: 28px; margin-right: 9px; }
+.aml-mini-btn--fullscreen {
+  position: fixed; top: 12px; right: 16px; z-index: 10000;
+  width: 28px; height: 28px; color: #fff;
+}

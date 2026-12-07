@@ -39,7 +39,7 @@ and music that keeps playing when you close the window.
 - 🎵 **The full Apple Music catalog and your library**: playlists, radio and lyrics.
 - ⌨️ **macOS keyboard shortcuts**: Space to play or pause, Ctrl + arrows for tracks and volume, Ctrl + F to search, and more.
 - 🗂️ **Mac-style menu bar**: File, Edit, Controls, View, Window, Help. Press <kbd>Alt</kbd> to show it.
-- 🪟 **MiniPlayer**: a square, always-on-top artwork window with controls that appear on hover.
+- 🪟 **MiniPlayer**: a square, always-on-top artwork window with controls that appear on hover, one click away from the player bar or the full-screen player.
 - 🎧 **Native media controls (MPRIS)**: GNOME's media controls and your keyboard's media keys work.
 - 🔔 **Track change notifications** with album artwork. You can turn them off.
 - ▶️ **Keeps playing when the window is closed**, like on macOS. Launch the app again to bring it back.
@@ -101,12 +101,13 @@ rm -rf ~/.config/apple-music-linux  # optional: signs you out and wipes settings
 
 <img src="docs/miniplayer.png" width="220" align="right" alt="MiniPlayer">
 
-Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> to swap the main window for a compact,
-always-on-top player, just like on the Mac.
+Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd>, or click the MiniPlayer button (▣) in the player bar
+or in the top-right corner of the full-screen player, to swap the main window for a compact, always-on-top player,
+just like on the Mac.
 
 - Album artwork fills the window. Hover to show the title, controls and progress bar.
 - Click the progress bar to seek. Drag the top of the window to move it, and resize it from the edges.
-- <kbd>Esc</kbd> or ⤢ goes back to the full window; ✕ closes it.
+- ✕, ⤢ or <kbd>Esc</kbd> closes the MiniPlayer and brings the full window back.
 - Its size and position are remembered.
 
 <br clear="right">

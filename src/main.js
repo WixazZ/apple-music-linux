@@ -175,8 +175,9 @@ ipcMain.on('aml:state', (_e, s) => {
 let lastMiniCmd = null;
 ipcMain.on('aml:cmd', (_e, name, arg) => {
   lastMiniCmd = name;
-  if (name === 'expand') return showMain();
-  if (name === 'closeMini') return mini && mini.hide();
+  if (name === 'mini') return toggleMini();
+  // Closing the MiniPlayer (✕, Esc) brings the full window back, like on macOS.
+  if (name === 'expand' || name === 'closeMini') return showMain();
   cmd(name, arg);
 });
 

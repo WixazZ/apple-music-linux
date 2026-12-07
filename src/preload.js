@@ -54,7 +54,8 @@ try {
 // Bridge between the script injected into the page (main world) and the main process.
 if (window === window.top) {
   window.addEventListener('message', (e) => {
-    if (e.source !== window || !e.data || e.data.__aml !== 'state') return;
-    ipcRenderer.send('aml:state', e.data.payload);
+    if (e.source !== window || !e.data) return;
+    if (e.data.__aml === 'state') ipcRenderer.send('aml:state', e.data.payload);
+    else if (e.data.__aml === 'cmd' && e.data.payload && e.data.payload.name === 'mini') ipcRenderer.send('aml:cmd', 'mini');
   });
 }

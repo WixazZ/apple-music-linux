@@ -1,0 +1,31 @@
+{
+  "name": "apple-music-linux",
+  "productName": "apple-music-linux",
+  "version": "1.0.0",
+  "description": "Unofficial Apple Music desktop app for Linux with the ergonomics of the macOS Music app",
+  "main": "src/main.js",
+  "desktopName": "apple-music-linux.desktop",
+  "author": "Alexis Paradiso",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "selftest": "AML_SELFTEST=1 AML_SELFTEST_DIR=. electron ."
+  },
+  "devDependencies": {
+    "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus"
+  },
+  "homepage": "https://github.com/WixazZ/apple-music-linux",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WixazZ/apple-music-linux.git"
+  },
+  "keywords": [
+    "apple-music",
+    "linux",
+    "gnome",
+    "electron",
+    "music-player",
+    "musickit",
+    "widevine"
+  ]
+}

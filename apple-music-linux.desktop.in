@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=Apple Music
+GenericName=Music Player
+Comment=Listen to Apple Music with the macOS Music app experience
+Exec="@ELECTRON@" "@DIR@" %U
+Icon=@DIR@/assets/icon.png
+Terminal=false
+Categories=AudioVideo;Audio;Music;Player;
+Keywords=apple;music;itunes;player;
+StartupWMClass=apple-music-linux
+StartupNotify=true
+SingleMainWindow=true
+Actions=PlayPause;Next;Previous;MiniPlayer;
+
+[Desktop Action PlayPause]
+Name=Play / Pause
+Exec="@ELECTRON@" "@DIR@" --play-pause
+
+[Desktop Action Next]
+Name=Next Track
+Exec="@ELECTRON@" "@DIR@" --next
+
+[Desktop Action Previous]
+Name=Previous Track
+Exec="@ELECTRON@" "@DIR@" --previous
+
+[Desktop Action MiniPlayer]
+Name=MiniPlayer
+Exec="@ELECTRON@" "@DIR@" --mini
